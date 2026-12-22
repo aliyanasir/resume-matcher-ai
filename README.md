@@ -212,7 +212,7 @@ recruitment decisions.
 - [x] Repository initialization
 - [x] Synthetic data generation
 - [x] Automated reproducibility testing
-- [ ] Skill normalization
+- [x] Skill normalization
 - [ ] Candidate ranking
 - [ ] Matching evaluation
 - [ ] Fairness and safety checks
@@ -277,6 +277,96 @@ conditions preserves skills with no qualifying matches.
 
 These aggregates provide a foundation for future
 demand-aware skill weighting and recommendation features.
+## Resume Parser & Skill Normalization
+
+This module extracts technical skills from unstructured resume
+text and converts them into standardized canonical skill names
+for downstream job matching.
+
+### Features
+
+- External JSON-based skill taxonomy.
+- 75 canonical technical skills across multiple domains.
+- Case-insensitive alias recognition.
+- Boundary-safe regular expression matching.
+- Punctuation-sensitive skill extraction.
+- Duplicate skill removal and deterministic sorting.
+- Original matched alias preservation.
+- Cached taxonomy loading and compiled regex patterns.
+- Type-annotated Python functions and dataclasses.
+
+### Module Structure
+
+| File | Purpose |
+|------|---------|
+| data/taxonomy.json | Canonical skills and aliases |
+| src/matcher/taxonomy/normalizer.py | Skill extraction logic |
+| tests/test_normalizer.py | Automated validation tests |
+
+### Example Usage
+
+```python
+from src.matcher.taxonomy.normalizer import extract_skills
+
+resume = "Python, PYTHON3, NodeJS, C++, sklearn"
+
+result = extract_skills(resume)
+
+print(result)
+```
+
+### Expected Output
+
+```json
+{
+  "canonical_skills": [
+    "cpp",
+    "nodejs",
+    "python",
+    "scikit-learn"
+  ],
+  "matched_aliases": [
+    "Python",
+    "PYTHON3",
+    "NodeJS",
+    "C++",
+    "sklearn"
+  ]
+}
+```
+
+### False-Positive Prevention
+
+The normalizer uses regex lookarounds to prevent accidental
+substring matches while preserving punctuation-sensitive skills.
+
+| Input | Expected behavior |
+|-------|-------------------|
+| Google Sheets | Does not extract Go |
+| React Developer | Does not extract R |
+| JavaScript | Does not extract Java |
+| C++ | Extracts cpp without standalone C |
+| C# | Extracts csharp without standalone C |
+| .NET | Extracts dotnet |
+| Node.js | Extracts nodejs |
+
+### Run Skill Normalization Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_normalizer.py -v
+```
+
+### Engineering Rationale
+
+Separating the skill taxonomy from extraction logic allows
+new aliases to be introduced without modifying the parser.
+
+Cached regular expressions reduce repeated compilation, while
+sorted canonical outputs support reproducible feature extraction.
+
+The current implementation uses dictionary-based matching.
+Context-sensitive interpretation of ambiguous standalone words
+remains a future improvement.
 ## Author
 
 Aliya Nasir
