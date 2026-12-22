@@ -153,7 +153,7 @@ Run the complete test suite from the repository root.
 ### Verified Local Test Results
 
 ```text
-13 passed in 3.73s
+21 passed in 2.39s
 ```
 
 Execution time may vary across machines.
@@ -217,7 +217,66 @@ recruitment decisions.
 - [ ] Matching evaluation
 - [ ] Fairness and safety checks
 - [ ] API integration
+## Skill Supply and Job Demand Analysis
 
+This module analyzes the relationship between available
+candidate skills and active job requirements using SQLite.
+
+### Implementation
+
+The SQL query calculates the number of distinct verified
+candidates and active job postings associated with each skill.
+
+- Prevents duplicate counts caused by many-to-many joins.
+- Preserves skills with zero matching candidates or jobs.
+- Excludes unverified candidates and inactive job postings.
+- Ensures deterministic ordering by demand and skill name.
+
+### Module Files
+
+| File | Purpose |
+|------|---------|
+| sql/skill_supply_demand.sql | Skill supply and demand query |
+| tests/test_skill_supply_demand.py | Automated SQL validation |
+
+### Example Output
+
+The following results use the local synthetic test database.
+
+| Skill | Verified Candidates | Active Jobs |
+|-------|--------------------:|------------:|
+| Python | 2 | 3 |
+| Docker | 1 | 1 |
+| Go | 0 | 1 |
+| Rust | 0 | 0 |
+| SQL | 1 | 0 |
+
+### Run SQL Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_skill_supply_demand.py -v
+```
+
+### Verification Results
+
+| Test Suite | Passed |
+|------------|-------:|
+| Synthetic Data Generation | 13 |
+| SQL Skill Supply and Demand | 8 |
+| Total | 21 |
+
+All 21 automated tests passed locally in 2.39 seconds.
+
+### Engineering Rationale
+
+Using COUNT(DISTINCT ...) prevents inflated counts when
+multiple candidates and jobs share the same skill.
+
+Applying verification and activity filters inside LEFT JOIN
+conditions preserves skills with no qualifying matches.
+
+These aggregates provide a foundation for future
+demand-aware skill weighting and recommendation features.
 ## Author
 
 Aliya Nasir
